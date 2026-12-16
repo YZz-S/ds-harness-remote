@@ -790,6 +790,7 @@ describe('session restore state machine', () => {
       expect(await useAppStore.getState().connectDevice({ deviceId: 'host' } as never)).toBe(true)
       const options = transport.connect.mock.calls[0]![5]
       expect(options.forceRelay).toBe(row.force)
+      expect(Boolean(options.deferredUpgrade)).toBe(row.force && row.preference === 'auto')
       expect(options.preferredTransports).toEqual(row.force ? ['relay'] : row.preferred)
     } })), prepareScenario1)
   })
@@ -809,6 +810,7 @@ describe('session restore state machine', () => {
     const second = transport.connect.mock.calls[1]![5]
     // A Wi-Fi-learned downgrade must survive into the next Wi-Fi reconnect.
     expect(second.forceRelay).toBe(true)
+    expect(second.deferredUpgrade).toEqual({ after: useAppStore.getState().relayDowngrades?.['lan+p2p+turn+relay']?.until, preferLan: true })
     expect(second.preferredTransports).toEqual(['relay'])
     expect(useAppStore.getState().relayDowngrades?.['lan+p2p+turn+relay']?.until).toBeGreaterThan(Date.now())
   })
